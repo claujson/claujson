@@ -301,7 +301,15 @@ namespace claujson {
 		return true;
 	}
 
-	bool Object::assign_value_element(uint64_t idx, Value val) { this->obj_data[idx].second = std::move(val.Get()); return true; }
+	bool Object::assign_value_element(uint64_t idx, Value val) {
+		if (val.Get().is_structured()) {
+			val.Get().as_structured().set_parent(this);
+		}
+
+		this->obj_data[idx].second = std::move(val.Get()); 
+		return true; 
+	}
+
 	//bool Object::assign_key_element(uint64_t idx, Value key) {
 	//	if (!key.Get() || !key.Get().is_str()) {
 	//		return false;
@@ -312,7 +320,9 @@ namespace claujson {
 
 	void Object::erase(const _Value& key, bool real) {
 		uint64_t idx = this->find(key);
-		erase(idx, real);
+		if (npos != idx) {
+			erase(idx, real);
+		}
 	}
 
 	void Object::erase(uint64_t idx, bool real) {

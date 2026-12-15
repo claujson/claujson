@@ -58,6 +58,8 @@ namespace claujson {
 		}
 	protected:
 		String(const String& other) {
+			this->type = _ValueType::NONE;
+
 			if (other.type == _ValueType::STRING) {
 				this->str = new (std::nothrow) char[other.sz + 1];
 				if (this->str == nullptr) {
@@ -335,19 +337,21 @@ namespace claujson {
 				return;
 			}
 
-			if (str.size() <= CLAUJSON_STRING_BUF_SIZE) {
+			if (str.size() < CLAUJSON_STRING_BUF_SIZE) {
 				memcpy(buf, str.data(), str.size());
+				buf[str.size()] = '\0';
 				this->buf_sz = x; // chk..
 				this->type = _ValueType::SHORT_STRING;
 			}
 			else {
-				char* temp = new (std::nothrow) char[str.size()];
+				char* temp = new (std::nothrow) char[1 + str.size()];
 				if (!temp) {
 					// log << warn ...
 					this->type = _ValueType::NONE;
 					return;
 				}
 				memcpy(temp, str.data(), str.size());
+				temp[str.size()] = '\0';
 				this->str = temp;
 				this->sz = x;
 				this->type = _ValueType::STRING;

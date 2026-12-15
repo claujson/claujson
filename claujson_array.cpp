@@ -219,7 +219,9 @@ namespace claujson {
 
 	void Array::erase(const _Value& key, bool real) {
 		uint64_t idx = this->find(key);
-		erase(idx, real);
+		if (npos != idx) {
+			erase(idx, real);
+		}
 	}
 
 	void Array::erase(uint64_t idx, bool real) {

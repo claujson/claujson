@@ -1527,8 +1527,8 @@ namespace claujson {
 						}
 
 						for (uint64_t j = 0; j < result.size(); ++j) {
-							if (result[i]) {
-								result[i].Delete();
+							if (result[j]) {
+								result[j].Delete();
 							}
 						}
 
@@ -1549,8 +1549,8 @@ namespace claujson {
 					}
 
 					for (uint64_t j = 0; j < result.size(); ++j) {
-						if (result[i]) {
-							result[i].Delete();
+						if (result[j]) {
+							result[j].Delete();
 						}
 					}
 
@@ -5762,13 +5762,26 @@ namespace claujson {
 		return  { true, length };
 	}
 
+	class _ValueGuard {
+	private:
+		_Value* v;
+	public:
+		_ValueGuard(_Value* x) : v(x) {}
+		~_ValueGuard() {
+			if (v && v->is_valid()) {
+				clean(*v);
+			}
+		}
+	};
+
 	std::pair<bool, uint64_t> _parse(char* buf, uint64_t buf_len, _Value* _ut, _simdjson::internal::dom_parser_implementation* simdjson_imple,
 		uint64_t start_idx, uint64_t last_idx, StructuredPtr& last_parent, bool use_lex_string) {
 
 		uint64_t idx = start_idx;
 
-		_Value ut; //
-
+		_Value ut;
+		_ValueGuard guard{ &ut };
+		
 		std_vector<StructuredPtr> _stack; 
 		
 		_stack.reserve(1024); //
@@ -6359,7 +6372,8 @@ namespace claujson {
 
 		_Value ut;
 		int error_no = 0;
-		
+		std_vector<_Value> uts;
+
 		std::chrono::milliseconds dur;
 
 		{
@@ -6422,7 +6436,7 @@ namespace claujson {
 
 			std_vector<std::future<std::pair<bool, uint64_t>>> thr_result(_set.size());
 			std_vector<StructuredPtr> last_parent(_set.size());
-			std_vector<_Value> uts(_set.size());
+			uts = std_vector<_Value>(_set.size());
 
 			for (uint64_t i = 0; i < _set.size(); ++i) {
 				uts[i] = _Value();
@@ -6438,7 +6452,7 @@ namespace claujson {
 			}
 
 			if (!pass) {
-				return { false, -1 };
+				goto error;
 			}
 
 			ut = std::move(uts[0]);
@@ -6488,6 +6502,9 @@ namespace claujson {
 		return { true, 0 };
 
 	error:
+		for (auto& x : uts) {
+			clean(x);
+		}
 		return { false, error_no };
 	}
 
@@ -6818,13 +6835,30 @@ namespace claujson {
 		}
 	}
 
-	// chk clear()?
+	void State::clear() {
+		this->state = 0;
+		this->vec.clear();
+		this->depth_base = 0;
+		this->depth_max = 0;
+		this->next_state = 0;
+		this->first = 0;
+		this->is_array.clear();
+		this->next_start = 0;
+		this->_is_last = false;
+		//this->pj.clear(true);
+		clean(this->pj); pj = PartialJson::Make();
+		this->ptr = this->pj;
+		this->_ends_with_remain = false;
+		this->_return_ = false;
+		this->_offset = 0;
+	}
+
 	[[nodiscard]]
 	_Value State::release() {
 		auto x = pj.as_partial_json();
 		_Value result = _Value(x);
-		//this->ptr = nullptr;
-		//this->pj.clear(true);
+		this->ptr = nullptr;
+		this->pj.clear(true);
 		return (result);
 	}
 

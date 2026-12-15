@@ -77,6 +77,9 @@ namespace claujson {
 	class PartialJson;
 	class StructuredPtr;
 
+
+	void clean(_Value& x); //
+
 	class _Value {
 	public:
 		static _Value empty_value;
@@ -163,6 +166,8 @@ namespace claujson {
 		explicit _Value(std::nullptr_t, bool valid);
 
 		explicit _Value(String&& x) {
+			_int_val = 0;
+			_type = _ValueType::NONE;
 			this->_str_val = std::move(x);
 		}
 	public:
@@ -685,7 +690,6 @@ namespace claujson {
 		bool _return_ = false;
 	public:
 		Vector<int8_t> is_array;
-		std::vector<int8_t> is_in_array;
 		int64_t depth_max = 0;
 		int64_t depth_base = 0;
 		int64_t next_state = 0;
@@ -805,13 +809,12 @@ namespace claujson {
 					}
 					else if (x == '[' || x == '{') {
 						depth++; ++count_token;
-						is_in_array.push_back(x == '[');
 					}
 					else if (x == ']' || x == '}') {
 						if (depth <= 0) {
 							return StringView(); // error
 						}
-						depth--; ++count_token; is_in_array.pop_back();
+						depth--; ++count_token; 
 						if (depth == 0) {
 							log << info << "chk depth == 0\n";
 							for (uint64_t i = count; i < vec.size(); ++i) {
@@ -900,23 +903,7 @@ namespace claujson {
 			return _is_last;
 		}
 
-		void clear() {
-			this->state = 0;
-			this->vec.clear();
-			this->depth_base = 0;
-			this->depth_max = 0;
-			this->next_state = 0;
-			this->first = 0;
-			this->is_array.clear();
-			this->next_start = 0;
-			this->_is_last = false;
-			this->pj.clear(true);
-			this->ptr = this->pj;
-			this->_ends_with_remain = false;
-			this->is_in_array.clear();
-			this->_return_ = false;
-			this->_offset = 0;
-		}
+		void clear();
 
 		_Value release();
 	};
@@ -971,8 +958,6 @@ namespace claujson {
 	_Value diff(const _Value& x, const _Value& y);
 
 	_Value& patch(_Value& x, const _Value& diff);
-
-	void clean(_Value& x); //
 
 	//std::pair<bool, std::string> convert_to_string_in_json(StringView x);
 	

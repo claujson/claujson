@@ -3,6 +3,7 @@
 namespace claujson {
 	extern Log log;
 
+	// chk!
 	_Value _Value::clone() const {
 		if (!is_valid()) {
 			return _Value(nullptr, false);
@@ -24,6 +25,10 @@ namespace claujson {
 		}
 		else if (x.is_object()) {
 			x._obj_ptr = this->as_object()->clone();
+		}
+		else if (x.is_partial_json()) {
+			log << warn << "not support in _Value.clone()";
+			return _Value(nullptr, false);
 		}
 
 		return x;
@@ -707,6 +712,10 @@ namespace claujson {
 
 	_Value& _Value::operator=(_Value&& other) noexcept {
 		if (this == &other) {
+			return *this;
+		}
+
+		if (!other.is_valid()) {
 			return *this;
 		}
 

@@ -6320,7 +6320,7 @@ namespace claujson {
 			}
 
 			if (_ut.get_data_size() > 0 && _ut.get_value_list(0).is_structured() && _ut.get_value_list(0).is_virtual()) {
-				//clean(_ut.get_value_list(0));
+				clean(_ut.get_value_list(0)); // check!
 			}
 
 			_ut.clear();

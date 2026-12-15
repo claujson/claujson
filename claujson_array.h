@@ -6,7 +6,7 @@ namespace claujson {
 
 	class Array {
 	protected:
-		std_vector<_Value> arr_vec;
+		std_vector<_Value> arr_vec; // todo std_vector -> my_vector, sizeof(my_vector) == 16 (8 + 4 + 4) 
 		//StructuredPtr parent;
 		Pointer parent; // parent + virtual ( + arr_type? )
 

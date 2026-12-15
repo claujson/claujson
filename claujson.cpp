@@ -1653,11 +1653,11 @@ namespace claujson {
 				class StructuredPtr _next = next;
 
 				if (_next.is_array() && _ut.is_object()) {
-					log << warn << ("Error in Merge, next is array but child? is object");
+					log << warn << ("Error in Merge2, next is array but child? is object");
 					return MergeStatus::MERGE_ERROR;
 				}
 				if (_next.is_object() && _ut.is_array()) {
-					log << warn << ("Error in Merge, next is object but child? is array");
+					log << warn << ("Error in Merge2, next is object but child? is array");
 					return MergeStatus::MERGE_ERROR;
 				}
 
@@ -1895,7 +1895,7 @@ namespace claujson {
 
 					if (len > 0 && nowUT.get_value_list(0).is_virtual()) {
 						ut.add_array_element(std::move(nowUT.get_value_list(0)));
-						--len;
+						len--;
 					}
 
 					for (uint64_t i = 0; i < len; ++i) {
@@ -6314,7 +6314,10 @@ namespace claujson {
 				++start_offset;
 			}
 
-			_next.MergeWith(_ut, start_offset);
+			bool error = !_next.MergeWith(_ut, start_offset);
+			if (error) {
+				return MergeStatus::MERGE_ERROR;
+			}
 
 			if (_ut.get_data_size() > 0 && _ut.get_value_list(0).is_structured() && _ut.get_value_list(0).is_virtual()) {
 				//clean(_ut.get_value_list(0));
